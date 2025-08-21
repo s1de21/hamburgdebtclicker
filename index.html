@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>Hamburg debt clicker</title>
+    <style>
+        /* Prevent mobile zoom globally */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+        }
+
+        /* Business style background and global styles */
+        body {
+            background: #000000;
+            color: #ffffff;
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            
+            /* Additional mobile zoom prevention */
+            touch-action: manipulation;
+        }
+
+        /* Subtle grid pattern for business aesthetic */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+        }
+
+        /* Game title - Business style */
+        .game-title {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2.2em;
+            font-weight: 600;
+            color: #ffffff;
+            text-align: center;
+            letter-spacing: 1px;
+            border-bottom: 2px solid #cc0000;
+            padding-bottom: 10px;
+            min-width: 400px;
+        }
+
+        /* Debt display styling - positioned in top third */
+        .debt-container {
+            position: absolute;
+            top: 25%;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 10;
+        }
+
+        .debt-display {
+            font-size: 3.2em;
+            font-weight: 700;
+            color: #cc0000;
+            margin-bottom: 15px;
+            font-family: 'Courier New', monospace;
+            border: 2px solid #333333;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px 30px;
+            border-radius: 8px;
+            backdrop-filter: blur(5px);
+        }
+
+        .debt-label {
+            font-size: 1.1em;
+            color: #ffffff;
+            margin-bottom: 10px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Progress indicator */
+        .progress-info {
+            font-size: 1em;
+            color: #cccccc;
+            margin-top: 15px;
+            font-weight: 400;
+        }
+
+        /* Game info indicators */
+        .game-info {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .auto-increment-info, .click-value-info {
+            font-size: 0.9em;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-weight: 500;
+            text-align: center;
+            min-width: 180px;
+        }
+
+        .auto-increment-info {
+            color: #ff6666;
+            background: rgba(255, 102, 102, 0.1);
+            border: 1px solid #ff6666;
+        }
+
+        .click-value-info {
+            color: #66ff66;
+            background: rgba(102, 255, 102, 0.1);
+            border: 1px solid #66ff66;
+        }
+
+        .debt-increase-animation {
+            animation: debtIncrease 0.5s ease-out;
+        }
+
+        @keyframes debtIncrease {
+            0% { color: #cc0000; transform: scale(1); }
+            50% { color: #ff3333; transform: scale(1.05); }
+            100% { color: #cc0000; transform: scale(1); }
+        }
+
+        /* Click button styling - from index.html */
+        .click-button {
+            background: linear-gradient(145deg, #cc0000, #990000);
+            color: #ffffff;
+            border: 3px solid #ffffff;
+            padding: 25px 50px;
+            font-size: 1.6em;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            box-shadow: 
+                0 6px 20px rgba(204, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: all 0.15s ease-out;
+            position: relative;
+            overflow: hidden;
+            z-index: 5;
+            min-width: 320px;
+            min-height: 100px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            
+            /* Prevent mobile zoom on tap */
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        /* Button hover effect */
+        .click-button:hover {
+            background: linear-gradient(145deg, #ff0000, #cc0000);
+            border-color: #cccccc;
+            box-shadow: 
+                0 8px 25px rgba(204, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        /* Button click animation */
+        .click-button.clicked {
+            animation: businessClick 0.3s ease-out;
+        }
+
+        @keyframes businessClick {
+            0% { 
+                transform: scale(1); 
+                box-shadow: 0 6px 20px rgba(204, 0, 0, 0.3);
+            }
+            50% { 
+                transform: scale(0.96); 
+                box-shadow: 0 2px 10px rgba(204, 0, 0, 0.6);
+            }
+            100% { 
+                transform: scale(1); 
+                box-shadow: 0 6px 20px rgba(204, 0, 0, 0.3);
+            }
+        }
+
+        /* Counter display styling */
+        .counter-display {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #00cc00;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            border: 2px solid #333333;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px 25px;
+            border-radius: 8px;
+            backdrop-filter: blur(5px);
+        }
+
+        /* Business stats display */
+        .stats {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px 25px;
+            border-radius: 6px;
+            border: 1px solid #333333;
+            min-width: 250px;
+        }
+
+        .click-counter {
+            font-size: 1.1em;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        /* Business success message */
+        .success-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3.5em;
+            color: #ffffff;
+            background: linear-gradient(145deg, #cc0000, #990000);
+            border: 3px solid #ffffff;
+            padding: 30px 50px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0;
+            animation: businessSuccess 2s ease-in-out infinite;
+            z-index: 20;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes businessSuccess {
+            0%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+        }
+
+        /* Business responsive design */
+        @media (max-width: 768px) {
+            .game-title {
+                font-size: 1.8em;
+                top: 15px;
+                min-width: 300px;
+            }
+            
+            .game-info {
+                top: 10px;
+                right: 10px;
+                gap: 6px;
+            }
+            
+            .auto-increment-info, .click-value-info {
+                font-size: 0.8em;
+                padding: 6px 10px;
+                min-width: 150px;
+            }
+            
+            .debt-display {
+                font-size: 2.2em;
+                padding: 15px 25px;
+            }
+            
+            .click-button {
+                padding: 20px 35px;
+                font-size: 1.3em;
+                min-width: 280px;
+                min-height: 90px;
+            }
+
+            .counter-display {
+                font-size: 2em;
+                padding: 12px 20px;
+            }
+
+            .stats {
+                min-width: 200px;
+                padding: 12px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-title {
+                font-size: 1.5em;
+                min-width: 250px;
+            }
+            
+            .game-info {
+                top: 8px;
+                right: 8px;
+                gap: 4px;
+            }
+            
+            .auto-increment-info, .click-value-info {
+                font-size: 0.7em;
+                padding: 4px 8px;
+                min-width: 120px;
+            }
+
+            .debt-display {
+                font-size: 1.8em;
+                padding: 12px 20px;
+            }
+
+            .click-button {
+                padding: 15px 25px;
+                font-size: 1.1em;
+                min-width: 220px;
+                min-height: 75px;
+            }
+
+            .counter-display {
+                font-size: 1.6em;
+                padding: 10px 15px;
+            }
+
+            .stats {
+                min-width: 180px;
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Game Title -->
+    <div class="game-title">
+        Hamburg debt clicker
+    </div>
+
+    <!-- Game info indicators -->
+    <div class="game-info">
+        <div class="click-value-info">
+            💰 Klick-Wert: €987
+        </div>
+        <div class="auto-increment-info">
+            📈 Schulden steigen: +€100k alle 2s
+        </div>
+    </div>
+
+    <!-- Debt Display Container -->
+    <div class="debt-container">
+        <div class="debt-label">Current City Debt</div>
+        <div class="debt-display">
+            €<span id="debt-amount">32,643,000,000</span>
+        </div>
+        <div class="progress-info">
+            <span id="percentage-remaining">100%</span> remaining
+        </div>
+    </div>
+
+    <!-- Main Click Button -->
+    <button class="click-button" id="clickButton">Klick mich!</button>
+    <div class="counter-display" id="counterDisplay">0</div>
+
+    <!-- Stats Display -->
+    <div class="stats">
+        <div class="click-counter">
+            Clicks: <span id="click-count">0</span>
+        </div>
+        <div>Total Reduced: €<span id="total-reduced">0</span></div>
+    </div>
+
+    <!-- Success Message (hidden initially) -->
+    <div class="success-message" id="successMessage" style="display: none;">
+        🎉 DEBT PAID! 🎉
+    </div>
+
+    <script>
+        class ClickCounter {
+            constructor() {
+                this.clickButton = document.getElementById('clickButton');
+                this.counterDisplay = document.getElementById('counterDisplay');
+                this.debtAmount = document.getElementById('debt-amount');
+                this.clickCountDisplay = document.getElementById('click-count');
+                this.totalReducedDisplay = document.getElementById('total-reduced');
+                this.percentageRemaining = document.getElementById('percentage-remaining');
+                this.successMessage = document.getElementById('successMessage');
+                this.isLoading = false;
+                
+                // Game constants
+                this.INITIAL_DEBT = 32643000000; // €32.643 billion
+                this.currentDebt = this.INITIAL_DEBT;
+                this.baseDebt = this.INITIAL_DEBT; // Basis-Schulden für automatisches Hochzählen
+                
+                // Klick-Wert und automatisches Hochzählen
+                this.CLICK_VALUE = 987; // €987 pro Klick
+                this.AUTO_INCREMENT = 100000; // €100k pro Intervall
+                this.AUTO_INTERVAL = 2000; // 2 Sekunden
+                
+                // API URL
+                this.apiUrl = 'counter.php';
+                
+                this.init();
+            }
+            
+            init() {
+                // Event Listeners
+                this.setupEventListeners();
+                
+                // Initial load
+                this.loadCurrentCount();
+                
+                // Start game mechanics
+                this.startGameLoop();
+            }
+            
+            setupEventListeners() {
+                this.clickButton.addEventListener('click', (e) => this.handleClick(e));
+                
+                // Updates bei Aktivität
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) {
+                        this.loadCurrentCount();
+                    }
+                });
+            }
+            
+            startGameLoop() {
+                // Live-Updates alle 500ms
+                setInterval(() => this.loadCurrentCount(), 500);
+                
+                // Automatisches Hochzählen der Schulden
+                this.startAutoIncrement();
+            }
+            
+            async handleClick(e) {
+                if (this.isLoading) return;
+                
+                this.setLoading(true);
+                
+                try {
+                    // Klick an den Server senden
+                    const response = await fetch(this.apiUrl, {
+                        method: 'POST'
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        this.updateDisplay(data.totalClicks);
+                        this.updateDebtDisplay(data.totalClicks);
+                        
+                    } else {
+                        throw new Error('Server-Fehler');
+                    }
+                } catch (error) {
+                    console.error('Fehler:', error);
+                } finally {
+                    this.setLoading(false);
+                }
+            }
+            
+            async loadCurrentCount() {
+                try {
+                    const response = await fetch(this.apiUrl, {
+                        method: 'GET',
+                        headers: {
+                            'Cache-Control': 'no-cache',
+                            'Pragma': 'no-cache'
+                        }
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        this.updateDisplay(data.totalClicks);
+                        this.updateDebtDisplay(data.totalClicks);
+                    }
+                } catch (error) {
+                    console.error('Fehler beim Laden:', error);
+                }
+            }
+            
+            updateDisplay(count) {
+                this.counterDisplay.textContent = count.toLocaleString('de-DE');
+                this.clickCountDisplay.textContent = count.toLocaleString('de-DE');
+            }
+            
+            startAutoIncrement() {
+                // Automatisches Hochzählen der Basis-Schulden
+                setInterval(() => {
+                    if (this.currentDebt > 0) { // Nur wenn noch Schulden vorhanden
+                        this.baseDebt += this.AUTO_INCREMENT;
+                        this.updateDebtDisplayFromBase();
+                    }
+                }, this.AUTO_INTERVAL);
+            }
+            
+            updateDebtDisplay(clickCount) {
+                // Jeder Klick reduziert die Schulden um €987 von der aktuellen Basis
+                const totalReduction = clickCount * this.CLICK_VALUE;
+                this.currentDebt = Math.max(0, this.baseDebt - totalReduction);
+                
+                // Schulden-Anzeige aktualisieren
+                this.debtAmount.textContent = this.currentDebt.toLocaleString('de-DE');
+                
+                // Gesamtreduktion anzeigen
+                this.totalReducedDisplay.textContent = totalReduction.toLocaleString('de-DE');
+                
+                // Prozentsatz berechnen (bezogen auf aktuelle Basis-Schulden)
+                const percentRemaining = this.baseDebt > 0 ? ((this.currentDebt / this.baseDebt) * 100).toFixed(1) : 0;
+                this.percentageRemaining.textContent = `${percentRemaining}%`;
+                
+                // Prüfen ob Schulden vollständig getilgt sind
+                if (this.currentDebt <= 0) {
+                    this.celebrateDebtFreedom();
+                }
+            }
+            
+            updateDebtDisplayFromBase() {
+                // Update basierend auf aktueller Klick-Anzahl
+                const currentClicks = parseInt(this.counterDisplay.textContent.replace(/\./g, '')) || 0;
+                const totalReduction = currentClicks * this.CLICK_VALUE;
+                this.currentDebt = Math.max(0, this.baseDebt - totalReduction);
+                
+                // Anzeige aktualisieren mit Animation
+                this.debtAmount.classList.add('debt-increase-animation');
+                this.debtAmount.textContent = this.currentDebt.toLocaleString('de-DE');
+                
+                // Animation nach kurzer Zeit entfernen
+                setTimeout(() => {
+                    this.debtAmount.classList.remove('debt-increase-animation');
+                }, 500);
+                
+                const percentRemaining = this.baseDebt > 0 ? ((this.currentDebt / this.baseDebt) * 100).toFixed(1) : 0;
+                this.percentageRemaining.textContent = `${percentRemaining}%`;
+            }
+            
+            setLoading(loading) {
+                this.isLoading = loading;
+                this.clickButton.disabled = loading;
+                
+                if (loading) {
+                    this.clickButton.classList.add('clicked');
+                    setTimeout(() => {
+                        this.clickButton.classList.remove('clicked');
+                    }, 300);
+                }
+            }
+            
+            celebrateDebtFreedom() {
+                this.successMessage.style.display = 'block';
+                this.clickButton.disabled = true;
+                this.clickButton.style.opacity = '0.6';
+                this.clickButton.style.cursor = 'not-allowed';
+                this.clickButton.style.background = 'linear-gradient(145deg, #333333, #666666)';
+                this.clickButton.style.borderColor = '#999999';
+                
+                // Button-Text ändern
+                this.clickButton.textContent = 'Hamburg ist schuldenfrei!';
+                
+                // Erfolgs-Hintergrund
+                document.body.style.background = 'linear-gradient(135deg, #1a1a1a, #000000)';
+            }
+        }
+
+        // App starten
+        document.addEventListener('DOMContentLoaded', () => {
+            new ClickCounter();
+        });
+    </script>
+</body>
+</html>
